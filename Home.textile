@@ -24,13 +24,15 @@ Design of warehouse:-
 
 * create a schema in warehouse to hold the latest information.
 
-Design of data mart:-
+Base contains the enterprise wide warehouse and if any refined requirement on top of enterprise data, we can create data mart
+
+Design  data mart for sales/revenue :-
 
 * Create a schema for data mart and name as per the subject area.
 
 * identify the dimensions like orders, products, customer, date
 
-* identify the facts that involve numbers that is of interest and can be of summarization like revenue,price.
+* identify the facts that involve numbers that is of interest and can be of summarization like sale,revenue,price.
 
 * fine tune the granularity with primary keys  and in the below case it is  id for most of the dim and facts
 
@@ -52,8 +54,6 @@ can consider the below generic design of the star schema and can be customized t
 
 2. Data provided - Batch wise from OLTP
 
-
-### Data Provided - Batchwise from OLTP
 - Order
 - Order Line
 - Transaction Status
@@ -69,59 +69,51 @@ Discuss your architecture considerations as well as pk/fks (soft or hard), index
 
 The process of loading the data from the OLTP systems to warehouse is the data ingestion.  The consideration factors for the ingestion is as follows:
 
-size
+* size
 
-frequency
+* frequency
 
-format
+* format
 
-For this use case, we are choosing the snowflake as warehouse. For the big volume of data ingestion, we can consider the  format parquet which is optimized format for the big volume of data and natively supports by Apache spark
+For this use case, we are choosing the snowflake as warehouse. for the data ingestion, we can consider the  format as parquet which is optimized columnar format and help in processing the big volume of data and also natively supports by Apache spark
 
 The attached sample code below is the AWS glue job that runs on pyspark has the code to read the data from AWS S3 of a CSV format and write to parquet in different AWS S3 folder. It also contains how to write to PostgreSQL from AWS S3.
 
- 
+Please refer the AWS glue job in the code section 
 
+Snowflake can integrate to the AWS S3 by creating the stages. Once the integration is done, we can use either stream/tasks or copy command to have the data from S3 to snowflake. we will be loading the  data to snowflake with variant format which is used for both semi/structured format.
 
-glue_pyspark_ingesion.py
-02 Jun 2023, 07:47 AM
-Snowflake needs to integration to the AWS S3 as stage. Once the integration is done, we can use either stream/tasks or copy command to have the data from S3 to snowflake. we will be loading the  data to snowflake with variant format which is used for both semi/structured format.
-
-As snowflake is already micro partitioned, we don’t need to explicitly partition. however we can define the clustering which further bucket the micro partition
+As snowflake is already micro partitioned, we don’t need to explicitly set the partition. however we can define the clustering which further bucket the micro partition
 
 Consideration for snowflake table design can follow as below.
 
-Data type of columns
+* Data type of columns
 
-constraints unique, primary key, referential integrity
+* constraints unique, primary key, referential integrity
 
-for the given tables we can follow the PK and FK as follows
+ for the given tables we can follow the PK and FK as follows
 
-order (PK: id)
+ order (PK: id)
 
-order_lines(pk: id, fk: order.id)
+ order_lines(pk: id, fk: order.id)
 
-transaction(pk:id, fk: order.id)
+ transaction(pk:id, fk: order.id)
 
-products(pk:id)
+ products(pk:id)
 
-variant(pk:id, fk: products: id)
+ variant(pk:id, fk: products: id)
 
-clustering key of table 
+ clustering key of table 
 
-orders(cluster key: processed date from processed timestamp)
+ orders(cluster key: processed date from processed timestamp)
 
-can add the event date for all the tables and have the clustering key depend on the size.
+ can add the event date for all the tables and have the clustering key depend on the size.
 
-Table vs view
+* Table vs view
 
- 
 
 3. Data Pipelining
 
-
-# Data Pipelining
-
-## Pipelining
 
 How would you push these data sets assume each new file is **incremental** from S3. Assume that there is a central data warehouse which the BI tool connects to (not S3).
 
@@ -129,7 +121,7 @@ How would you push these data sets assume each new file is **incremental** from 
  
 **Solution:-**
 
-We will orchestrate the data pipeline using the airflow which pools AWS services majorly for running and also calls snowflake for the data loading to warehouse.
+We will orchestrate the data pipeline using the airflow which will poll the AWS services and also calls snowflake for the data loading to warehouse.
 
 we use the following tools for the data pipeline.
 
@@ -149,9 +141,6 @@ we use the following tools for the data pipeline.
 
 4. Cloud Engineering
 
-
-## Cloud Engineering
-
 The Data Scientist has developed an unsupervised model to help analyse traffic flow and conversions into our online shop. 
 
 The model is expected to analyse web-traffic data (sourced from the data warehouse) and output some model results daily. 
@@ -164,15 +153,12 @@ Discuss how you would implement this system, and provide a simple systems diagra
 1. Provide a systems diagram only.
 **Solution:-**
 
-will use the Gitlab, docker/ECS for the ML model deployment.  once the deployment is made  with CI/CD, it automatically deploy. we can have the output data frame in the warehouse. BI needs to plug in the warehouse for the output generated by the model.
+will can use the Gitlab for the automatic CI/CD and use docker/ECS for the ML model deployment.  once the deployment is made  with CI/CD, it automatically run. we can have the output of the data frame in the warehouse. BI needs to plug in the warehouse for the output generated by the model.
 
 ![image](https://github.com/naidu1202/sl-assessment/assets/76042228/147d2f84-7237-4212-881d-49d9af077cfd)
 
 
 5. Analytical SQL
-
-
-# Analytical SQL
 
 ### Problem 1
 
@@ -209,9 +195,7 @@ Query to list product that has good sales in last 60 days but didn’t  sale in 
 
  
 
-Which model can favor such analytic queries is dimensional modelling and can opt for snowflake if it involves multiple facts else can go for star schema.
-
- 
+we can use  the dimensional modelling star schema model for analytical queries needs and can also opt for snowflake model too in case if it involves multiple facts.
 
 
 ### Problem 2 - SQL Optimization
