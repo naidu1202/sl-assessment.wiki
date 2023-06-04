@@ -1,5 +1,4 @@
-Data Modelling
-
+1. Data Modelling
 
 Create_DB_tables_pg.sql depicts how the data should be formatted after it has landed;
 Please describe how you would design a base and subsequent mart layers for OLAP purposes?
@@ -13,37 +12,41 @@ Assume the business will need to perform frequent analysis of:
 - By Date
 - if payment has been made and the time it occurred
 
-Create_DB_tables_pg.sql
-01 Jun 2023, 04:27 PM
+**Solution**:
+
 Design of warehouse:-
 
-Create a schema in warehouse to hold the raw data from the OLTP systems. 
+* Create a schema in warehouse to hold the raw data from the OLTP systems. 
 
-Create a schema in warehouse to hold the transformation views for refining data and have the constraints before loading to target area.
+* Create a schema in warehouse to hold the transformation views for refining data and have the constraints before loading to target area.
 
-create a schema in warehouse to hold the history of changes of the data.
+* create a schema in warehouse to hold the history of changes of the data.
 
-create a schema in warehouse to hold the latest information.
+* create a schema in warehouse to hold the latest information.
 
 Design of data mart:-
 
-Create a schema for data mart and name as per the subject area.
+* Create a schema for data mart and name as per the subject area.
 
-identify the dimensions like orders, products, customer, date
+* identify the dimensions like orders, products, customer, date
 
-identify the facts that involve numbers that is of interest and can be of summarization like revenue,price.
+* identify the facts that involve numbers that is of interest and can be of summarization like revenue,price.
 
-fine tune the granularity with primary keys  and in the below case it is  id for most of the dim and facts
+* fine tune the granularity with primary keys  and in the below case it is  id for most of the dim and facts
 
-build the star schema data mart i,e fact surrounded by the dimensions of a required subject area
+* build the star schema data mart i,e fact surrounded by the dimensions of a required subject area
 
  
 
 The below diagram is the OLTP model of the given use case:-
 
+![image](https://github.com/naidu1202/sl-assessment/assets/76042228/08c5e490-e9bb-437a-a6d0-37a3ae48b4d4)
+
+
 
 can consider the below generic design of the star schema and can be customized to our required use case.
 
+![image](https://github.com/naidu1202/sl-assessment/assets/76042228/1a91d750-f9c2-4e8b-b6b3-bfd7a4e4b99f)
 
  
 
